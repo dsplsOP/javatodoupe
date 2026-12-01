@@ -150,7 +150,7 @@ public class TarefaTableModel extends AbstractTableModel {
         }
 
         //Compara por indetidade (tarefa não tem Equals): Remove só os objetos
-        //selecionados, mesmo com texto iguaiss
+        //selecionados, mesmo com texto iguais
         tarefas.removeAll(remover);
         renumerarOrdem();
         this.fireTableDataChanged();
