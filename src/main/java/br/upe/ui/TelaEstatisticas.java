@@ -9,14 +9,14 @@ import java.util.Map;
 
 /**
  * Janela que exibe as estatísticas. Só apresenta os dados:
- * todo o cálculo está na classe Estatisticas.
+ * o cálculo está na classe Estatisticas.
  */
 public class TelaEstatisticas extends JDialog {
 
     public TelaEstatisticas(Window pai, Estatisticas est) {
         super(pai, "Estatísticas de Desempenho", ModalityType.APPLICATION_MODAL);
 
-        // Duas colunas (título e valor); o 0 significa "quantas linhas forem necessárias"
+        // Duas colunas (título e valor).
         JPanel grade = new JPanel(new GridLayout(0, 2, 10, 8));
         grade.setBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15));
 
