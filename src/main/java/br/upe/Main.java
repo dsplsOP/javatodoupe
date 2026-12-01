@@ -14,10 +14,11 @@ public class Main {
             JFrame frame = new JFrame("ToDo");
             frame.setContentPane(pnlMain.getPnlMain());
 
-            // Menu principal
+            // Menu Estatísticas > Desempenho...
             JMenuBar barra = new JMenuBar();
             JMenu menuEstatisticas = new JMenu("Estatísticas");
             JMenuItem itemDesempenho = new JMenuItem("Desempenho...");
+            // A cada clique cria estatísticas novas, então os números estão sempre atualizados
             itemDesempenho.addActionListener(e ->
                     new TelaEstatisticas(frame, pnlMain.getControlador().getEstatisticas()).setVisible(true));
             menuEstatisticas.add(itemDesempenho);

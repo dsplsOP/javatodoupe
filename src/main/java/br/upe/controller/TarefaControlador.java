@@ -49,10 +49,10 @@ public class TarefaControlador {
         tarefaTableModel.setFiltroCategoria(categoria);
     }
 
-    public void ordenarPorPrioridade(boolean maisUrgentePrimeiro) {
-        tarefaTableModel.ordenarPorPrioridade(maisUrgentePrimeiro);
-    }
-
+    /**
+     * Cria as estatísticas sobre TODAS as tarefas, ignorando os filtros da tela.
+     * Um objeto novo a cada chamada: os números refletem sempre o estado atual.
+     */
     public Estatisticas getEstatisticas() {
         return new Estatisticas(tarefaTableModel.getTodasTarefas());
     }

@@ -3,7 +3,6 @@ package br.upe.model;
 import javax.swing.table.AbstractTableModel;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 public class TarefaTableModel extends AbstractTableModel {
@@ -43,6 +42,7 @@ public class TarefaTableModel extends AbstractTableModel {
         return getTarefasVisiveis().size();
     }
 
+    // Acrescentadas as colunas Prioridade e Vencimento (total de 5)
     @Override
     public int getColumnCount() {
         return 5;
@@ -67,12 +67,16 @@ public class TarefaTableModel extends AbstractTableModel {
             case 0: return tarefa.isFinalizada();
             case 1: return tarefa.getDescricao();
             case 2: return tarefa.getCategoria();
-            case 3: return tarefa.getPrioridade();
-            case 4: return tarefa.getDataVencimento();
+            case 3: return tarefa.getPrioridade();      // devolve o enum
+            case 4: return tarefa.getDataVencimento();  // devolve o LocalDate (ou null)
         }
         return null;
     }
 
+    /**
+     * Tipo de cada coluna. O JTable usa isso para decidir como ordenar ao clicar no cabeçalho.
+     * Prioridade segue a ordem do enum (BAIXA < MEDIA < ALTA) e LocalDate a ordem cronológica.
+     */
     @Override
     public Class<?> getColumnClass(int c) {
         switch (c) {
@@ -92,9 +96,10 @@ public class TarefaTableModel extends AbstractTableModel {
 
     @Override
     public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
+        // Coluna Vencimento: grava o prazo escolhido no calendário.
         if (columnIndex == 4) {
             getTarefasVisiveis().get(rowIndex).setDataVencimento((LocalDate) aValue);
-            this.fireTableDataChanged(); // também dispara o salvamento automático
+            this.fireTableDataChanged(); // redesenha a tabela e dispara o salvamento automático
             return;
         }
         if (columnIndex != 0) {
@@ -166,16 +171,7 @@ public class TarefaTableModel extends AbstractTableModel {
         this.fireTableDataChanged();
     }
 
-    // Ordena a lista inteira; os filtros continuam valendo por cima
-    public void ordenarPorPrioridade(boolean maisUrgentePrimeiro) {
-        Comparator<Tarefa> comparador = Comparator.comparing(Tarefa::getPrioridade);
-        if (maisUrgentePrimeiro) {
-            comparador = comparador.reversed();
-        }
-        tarefas.sort(comparador);
-        this.fireTableDataChanged();
-    }
-
+    // Todas as tarefas, sem filtros (usado pelas estatísticas e pelo salvamento)
     public List<Tarefa> getTodasTarefas() {
         return tarefas;
     }

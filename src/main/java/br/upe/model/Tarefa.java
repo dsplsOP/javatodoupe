@@ -8,8 +8,11 @@ public class Tarefa {
     private String categoria;
     private LocalDate dataCriacao;
     private LocalDate dataFinalizacao;
+    // O atributo já existia, mas nunca era preenchido.
+    // Agora é o prazo escolhido no calendário. null significa "tarefa sem prazo".
+    // As estatísticas de atraso e de prazo dependem dele.
     private LocalDate dataVencimento;
-    private Boolean finalizada;
+    private Boolean finalizada; // true quando a tarefa foi concluída
     private int ordem;
     private Prioridade prioridade;
 
@@ -19,7 +22,7 @@ public class Tarefa {
         this.categoria = categoria;
         this.ordem = ordem;
         this.prioridade = prioridade;
-        this.finalizada = false;
+        this.finalizada = false; // toda tarefa nasce pendente
     }
 
     public String getCategoria() {
@@ -78,6 +81,7 @@ public class Tarefa {
         this.ordem = ordem;
     }
 
+    // Usado pela tabela (exibir e ordenar) e pelas estatísticas
     public Prioridade getPrioridade() {
         return prioridade;
     }

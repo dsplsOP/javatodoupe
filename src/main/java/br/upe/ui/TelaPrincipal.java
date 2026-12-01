@@ -42,13 +42,15 @@ public class TelaPrincipal {
             cmbFiltroCategoria.addItem(c);
         }
 
+        // Preenche o combo com os valores do enum (BAIXA, MEDIA, ALTA)
         cmbPrioridade.setModel(new DefaultComboBoxModel<>(Prioridade.values()));
         atualizarTextoBotaoPrazo();
 
+        // Abre o calendário e guarda a data escolhida
         btnPrazo.addActionListener(e -> {
             CalendarioDialog dialogo = new CalendarioDialog(
                     SwingUtilities.getWindowAncestor(pnlMain), prazoSelecionado);
-            dialogo.setVisible(true);
+            dialogo.setVisible(true); // modal: só continua quando o diálogo fecha
             if (dialogo.isConfirmado()) {
                 prazoSelecionado = dialogo.getDataSelecionada();
                 atualizarTextoBotaoPrazo();
@@ -60,7 +62,7 @@ public class TelaPrincipal {
             Prioridade prioridade = (Prioridade) cmbPrioridade.getSelectedItem();
             adicionarTarefa(txtDescricaoTarefa.getText(), categoria, prioridade, prazoSelecionado);
             txtDescricaoTarefa.setText("");
-            prazoSelecionado = null;
+            prazoSelecionado = null; // o prazo vale só para esta tarefa
             atualizarTextoBotaoPrazo();
         });
 
@@ -76,6 +78,7 @@ public class TelaPrincipal {
         btnExcluirTarefa.addActionListener(e -> excluirTarefasSelecionadas());
     }
 
+    // Mostra "Prazo..." sem prazo, ou "Prazo: dd/MM/yyyy" com prazo
     private void atualizarTextoBotaoPrazo() {
         btnPrazo.setText(prazoSelecionado == null
                 ? "Prazo..."
@@ -113,6 +116,7 @@ public class TelaPrincipal {
         controlador.excluirTarefas(linhasModelo);
     }
 
+    // Passou a receber prioridade e prazo
     private void adicionarTarefa(String texto, String categoria, Prioridade prioridade, LocalDate prazo) {
         int ordem = controlador.getTarefaTableModel().getTotalTarefas();
         Tarefa tarefa = new Tarefa(texto, categoria, ordem, prioridade);
@@ -124,6 +128,7 @@ public class TelaPrincipal {
         return this.pnlMain;
     }
 
+    // Usado pelo Main para pedir as estatísticas
     public TarefaControlador getControlador() {
         return controlador;
     }
@@ -131,10 +136,14 @@ public class TelaPrincipal {
     private void createUIComponents() {
         controlador = new TarefaControlador();
         tblTarefas = new JTable(controlador.getTarefaTableModel());
-        tblTarefas.setAutoCreateRowSorter(true); // clique no cabeçalho para ordenar
+
+        // Ordenação ao clicar no cabeçalho de qualquer coluna (substituiu o botão de ordenar).
+        // É só visual: a lista do modelo não é reordenada.
+        tblTarefas.setAutoCreateRowSorter(true);
+
         tblTarefas.getColumnModel().getColumn(0).setMaxWidth(80);
 
-        // Mostra datas como dd/MM/yyyy
+        // Mostra a data como dd/MM/yyyy (vazio se não há prazo)
         tblTarefas.setDefaultRenderer(LocalDate.class, new DefaultTableCellRenderer() {
             @Override
             protected void setValue(Object value) {
@@ -143,7 +152,7 @@ public class TelaPrincipal {
         });
         tblTarefas.setToolTipText("Dê dois cliques na coluna Vencimento para alterar o prazo");
 
-        // Duplo clique na coluna Vencimento abre o calendário
+        // Duplo clique na coluna Vencimento abre o calendário para editar o prazo
         tblTarefas.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -151,6 +160,7 @@ public class TelaPrincipal {
                 int linhaTela = tblTarefas.rowAtPoint(e.getPoint());
                 int colunaTela = tblTarefas.columnAtPoint(e.getPoint());
                 if (linhaTela < 0 || colunaTela < 0) return;
+                // Converte coluna e linha da tela para as do modelo (ordenação e colunas movidas)
                 if (tblTarefas.convertColumnIndexToModel(colunaTela) != 4) return;
 
                 int linha = tblTarefas.convertRowIndexToModel(linhaTela);

@@ -7,11 +7,16 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Map;
 
+/**
+ * Janela que exibe as estatísticas. Só apresenta os dados:
+ * todo o cálculo está na classe Estatisticas.
+ */
 public class TelaEstatisticas extends JDialog {
 
     public TelaEstatisticas(Window pai, Estatisticas est) {
         super(pai, "Estatísticas de Desempenho", ModalityType.APPLICATION_MODAL);
 
+        // Duas colunas (título e valor); o 0 significa "quantas linhas forem necessárias"
         JPanel grade = new JPanel(new GridLayout(0, 2, 10, 8));
         grade.setBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15));
 
@@ -29,7 +34,7 @@ public class TelaEstatisticas extends JDialog {
         linha(grade, "Prioridade ALTA:", String.valueOf(dist.get(Prioridade.ALTA)));
 
         JProgressBar barra = new JProgressBar(0, 100);
-        barra.setValue((int) Math.round(est.getPercentualConclusao()));
+        barra.setValue((int) Math.round(est.getPercentualConclusao())); // a barra só aceita inteiro
         barra.setStringPainted(true);
 
         JButton btnFechar = new JButton("Fechar");
@@ -50,6 +55,7 @@ public class TelaEstatisticas extends JDialog {
         setLocationRelativeTo(pai);
     }
 
+    // Adiciona uma linha "título + valor em negrito" à grade
     private void linha(JPanel painel, String titulo, String valor) {
         painel.add(new JLabel(titulo));
         JLabel lblValor = new JLabel(valor);

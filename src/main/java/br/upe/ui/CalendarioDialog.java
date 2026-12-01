@@ -7,14 +7,18 @@ import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.util.Locale;
 
+/**
+ * Calendário para escolher o prazo de uma tarefa (Swing + java.time, sem bibliotecas).
+ * É modal: bloqueia a janela principal até o usuário escolher ou fechar.
+ */
 public class CalendarioDialog extends JDialog {
 
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
     private static final String[] DIAS = {"D", "S", "T", "Q", "Q", "S", "S"};
 
-    private YearMonth mes;
-    private LocalDate selecionada;
-    private boolean confirmado = false;
+    private YearMonth mes;                 // mês exibido
+    private LocalDate selecionada;         // data escolhida (null = sem prazo)
+    private boolean confirmado = false;    // false se fechar a janela sem escolher
 
     private final JLabel lblMes = new JLabel("", SwingConstants.CENTER);
     private final JPanel pnlDias = new JPanel(new GridLayout(0, 7, 2, 2));
@@ -22,6 +26,7 @@ public class CalendarioDialog extends JDialog {
     public CalendarioDialog(Window pai, LocalDate dataAtual) {
         super(pai, "Prazo da tarefa", ModalityType.APPLICATION_MODAL);
         this.selecionada = dataAtual;
+        // Abre no mês do prazo atual, ou no mês de hoje se não houver prazo
         this.mes = YearMonth.from(dataAtual != null ? dataAtual : LocalDate.now());
 
         JButton btnAnterior = new JButton("<");
@@ -55,6 +60,7 @@ public class CalendarioDialog extends JDialog {
         setLocationRelativeTo(pai);
     }
 
+    // Redesenha o mês: título, dias da semana, espaços vazios e um botão por dia
     private void montarMes() {
         pnlDias.removeAll();
         String nome = mes.getMonth().getDisplayName(TextStyle.FULL, PT_BR);
@@ -64,21 +70,23 @@ public class CalendarioDialog extends JDialog {
             pnlDias.add(new JLabel(d, SwingConstants.CENTER));
         }
 
-        int deslocamento = mes.atDay(1).getDayOfWeek().getValue() % 7; // domingo = 0
+        // Dias vazios antes do dia 1, para ele cair na coluna certa (domingo = 0)
+        int deslocamento = mes.atDay(1).getDayOfWeek().getValue() % 7;
         for (int i = 0; i < deslocamento; i++) {
             pnlDias.add(new JLabel(""));
         }
 
         LocalDate hoje = LocalDate.now();
+        // lengthOfMonth() já considera meses de 28, 29, 30 ou 31 dias
         for (int dia = 1; dia <= mes.lengthOfMonth(); dia++) {
             LocalDate data = mes.atDay(dia);
             JButton btn = new JButton(String.valueOf(dia));
             btn.setMargin(new Insets(2, 2, 2, 2));
             if (data.equals(selecionada)) {
-                btn.setBackground(new Color(100, 149, 237));
+                btn.setBackground(new Color(100, 149, 237)); // azul: data escolhida
                 btn.setOpaque(true);
             } else if (data.equals(hoje)) {
-                btn.setBackground(new Color(255, 235, 150));
+                btn.setBackground(new Color(255, 235, 150)); // amarelo: hoje
                 btn.setOpaque(true);
             }
             btn.addActionListener(e -> escolher(data));
@@ -88,6 +96,7 @@ public class CalendarioDialog extends JDialog {
         pnlDias.repaint();
     }
 
+    // Guarda a escolha e fecha (null = sem prazo)
     private void escolher(LocalDate data) {
         this.selecionada = data;
         this.confirmado = true;
