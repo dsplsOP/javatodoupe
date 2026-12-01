@@ -18,7 +18,8 @@ public class TarefaControlador {
         tarefaTableModel = new TarefaTableModel();
         repositorio = new TarefaRepositorio();
 
-        // 1) Carrega as tarefas salvas na última execução
+        // 1) Carrega as tarefas salvas na última execução.
+        // Carrega ANTES de ligar o salvamento, para o carregamento não disparar uma gravação.
         tarefaTableModel.setTarefas(repositorio.carregar());
 
         // 2) A partir daqui, qualquer mudança nos dados é salva automaticamente
@@ -26,6 +27,8 @@ public class TarefaControlador {
     }
 
     private void ativarSalvamentoAutomatico() {
+        // Todo fireTableDataChanged vira um salvamento:
+        // por isso nada se perde, mesmo sem "salvar ao fechar".
         tarefaTableModel.addTableModelListener((TableModelEvent e) -> {
             TarefaTableModel modelo = (TarefaTableModel) e.getSource();
             repositorio.salvar(modelo.getTodasTarefas());

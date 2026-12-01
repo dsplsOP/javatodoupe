@@ -20,6 +20,9 @@ public class TarefaTableModel extends AbstractTableModel {
 
     // Retorna apenas as tarefas que devem aparecer na tabela agora
     private List<Tarefa> getTarefasVisiveis() {
+        // O filtro só monta uma lista de exibição;
+        // a lisata real não muda, então nada é apagado nem alterado
+
         List<Tarefa> visiveis = new ArrayList<>();
         for (Tarefa t : tarefas) {
             boolean finalizada = Boolean.TRUE.equals(t.isFinalizada());
@@ -145,9 +148,14 @@ public class TarefaTableModel extends AbstractTableModel {
                 remover.add(visiveis.get(linha));
             }
         }
+
+        //Compara por indetidade (tarefa não tem Equals): Remove só os objetos
+        //selecionados, mesmo com texto iguais
         tarefas.removeAll(remover);
         renumerarOrdem();
         this.fireTableDataChanged();
+        //Atualiza a tabela e, pelo ouvinte do controlador,
+        //regrava o arquivo sem a tarefa: a exclusão é permanente
     }
 
     // Mantém o campo "ordem" coerente (0, 1, 2...) depois de carregar/excluir

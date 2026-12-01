@@ -163,6 +163,8 @@ public class TelaPrincipal {
                 // Converte coluna e linha da tela para as do modelo (ordenação e colunas movidas)
                 if (tblTarefas.convertColumnIndexToModel(colunaTela) != 4) return;
 
+                //A tela pode estar ordenada: converte a linha clicada na linha
+                //real do modelo, senão apaga a tarefa errada
                 int linha = tblTarefas.convertRowIndexToModel(linhaTela);
                 TarefaTableModel modelo = controlador.getTarefaTableModel();
                 LocalDate atual = (LocalDate) modelo.getValueAt(linha, 4);

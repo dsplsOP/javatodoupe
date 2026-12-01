@@ -13,14 +13,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Salva e carrega as tarefas em um arquivo de texto (UTF-8).
- * Cada tarefa ocupa uma linha, com os campos separados por TAB:
- * descricao, categoria, prioridade, finalizada, dataCriacao,
- * dataFinalizacao, dataVencimento, ordem
- *
- * Por padrão o arquivo fica em: <pasta do usuário>/.todo-upe/tarefas.txt
- */
 public class TarefaRepositorio {
 
     private static final String SEPARADOR = "\t";
@@ -31,6 +23,7 @@ public class TarefaRepositorio {
     public TarefaRepositorio() {
         this(Paths.get(System.getProperty("user.home"), ".todo-upe", "tarefas.txt"));
     }
+    //Local onde o arquivo de texto fica salvo após cada alteração (indicado nas linhas 23 a 25)
 
     public TarefaRepositorio(Path arquivo) {
         this.arquivo = arquivo;
@@ -45,6 +38,8 @@ public class TarefaRepositorio {
         if (!Files.exists(arquivo)) {
             return tarefas; // primeira execução: ainda não há nada salvo
         }
+
+        // Try/catch por linha: uma linha corrompida não impede de carregar as outras.
         try {
             for (String linha : Files.readAllLines(arquivo, StandardCharsets.UTF_8)) {
                 if (linha.isBlank()) {
@@ -94,21 +89,26 @@ public class TarefaRepositorio {
         return String.join(SEPARADOR, campos);
     }
 
-    private Tarefa linhaParaTarefa(String linha) {
-        String[] campos = linha.split(SEPARADOR, -1);
-        if (campos.length != TOTAL_CAMPOS) {
-            throw new IllegalArgumentException("Quantidade de campos inesperada");
-        }
-        Prioridade prioridade = campos[2].isEmpty() ? null : Prioridade.valueOf(campos[2]);
-        int ordem = Integer.parseInt(campos[7]);
+        private Tarefa linhaParaTarefa(String linha) {
+            // o -1 mantém campos vazios no final;
+            //sem ele, datas em branco quebrariam a leitura.
+            String[] campos = linha.split(SEPARADOR, -1);
+            if (campos.length != TOTAL_CAMPOS) {
+                throw new IllegalArgumentException("Quantidade de campos inesperada");
+            }
+            Prioridade prioridade = campos[2].isEmpty() ? null : Prioridade.valueOf(campos[2]);
+            int ordem = Integer.parseInt(campos[7]);
 
-        Tarefa tarefa = new Tarefa(desescapar(campos[0]), desescapar(campos[1]), ordem, prioridade);
-        tarefa.setFinalizada(Boolean.parseBoolean(campos[3]));
-        tarefa.setDataCriacao(textoParaData(campos[4]));
-        tarefa.setDataFinalizacao(textoParaData(campos[5]));
-        tarefa.setDataVencimento(textoParaData(campos[6]));
-        return tarefa;
-    }
+            Tarefa tarefa = new Tarefa(desescapar(campos[0]), desescapar(campos[1]), ordem, prioridade);
+            //Sobrescreve os valores do ocnstrutor (ex.: data de criação = hoje)
+            //pelos que estavam salvos.
+
+            tarefa.setFinalizada(Boolean.parseBoolean(campos[3]));
+            tarefa.setDataCriacao(textoParaData(campos[4]));
+            tarefa.setDataFinalizacao(textoParaData(campos[5]));
+            tarefa.setDataVencimento(textoParaData(campos[6]));
+            return tarefa;
+        }
 
     private String dataParaTexto(LocalDate data) {
         return (data == null) ? "" : data.toString();
